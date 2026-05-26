@@ -1,5 +1,6 @@
 mod download;
 mod mediastore;
+mod discovery;
 
 use download::{DownloadManager, execute_download};
 use std::sync::Arc;
@@ -100,6 +101,7 @@ pub fn run() {
             download_cancel,
             exit_app,
             open_file,
+            discovery::discover_servers,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

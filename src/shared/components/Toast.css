@@ -1,6 +1,6 @@
 .toast {
   position: fixed;
-  top: var(--spacing-lg);
+  top: calc(var(--spacing-lg) + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   padding: 10px var(--spacing-xl);

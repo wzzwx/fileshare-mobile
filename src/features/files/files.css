@@ -1,0 +1,91 @@
+.files-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.file-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.file-list-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  gap: var(--spacing-md);
+  color: var(--color-text-weak);
+}
+
+.file-list-loading::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.file-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--color-text-weak);
+  gap: var(--spacing-sm);
+}
+
+.file-list-empty::before {
+  content: '📂';
+  font-size: 32px;
+  opacity: 0.5;
+}
+
+.files-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  font-size: var(--font-md);
+  color: var(--color-text-weak);
+  gap: var(--spacing-md);
+}
+
+.files-empty-state::before {
+  content: '🔗';
+  font-size: 40px;
+  opacity: 0.4;
+}
+
+.selection-header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--font-base);
+  flex-shrink: 0;
+  letter-spacing: 0.25px;
+}
+
+.topbar-action {
+  color: var(--color-on-topbar);
+  font-size: var(--font-base);
+  font-weight: 500;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.topbar-action:active {
+  background: rgba(0, 0, 0, 0.06);
+}

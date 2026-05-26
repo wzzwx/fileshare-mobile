@@ -1,0 +1,71 @@
+.share-selector-single {
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.share-selector-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--color-text);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-variant);
+  transition: background var(--transition-fast);
+}
+
+.share-selector-trigger:active {
+  background: var(--color-border);
+}
+
+.share-selector-perm {
+  font-size: var(--font-sm);
+  color: var(--color-text-weak);
+  font-weight: 400;
+}
+
+.share-selector-arrow {
+  font-size: 12px;
+  color: var(--color-text-weak);
+}
+
+.share-selector-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.share-selector-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-bottom: 1px solid var(--color-divider);
+  font-size: var(--font-lg);
+  color: var(--color-text);
+}
+
+.share-selector-item:last-child {
+  border-bottom: none;
+}
+
+.share-selector-item-active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.share-selector-item-name {
+  flex: 1;
+  text-align: left;
+}
+
+.share-selector-item-perm {
+  font-size: var(--font-sm);
+  color: var(--color-text-weak);
+  margin-left: var(--spacing-md);
+  padding: 2px 8px;
+  background: var(--color-surface-variant);
+  border-radius: var(--radius-sm);
+}

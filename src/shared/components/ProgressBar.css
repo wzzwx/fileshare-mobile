@@ -1,0 +1,17 @@
+.progress-bar {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width var(--transition-fast);
+}
+
+.progress-bar-active .progress-bar-fill { background: var(--color-primary); }
+.progress-bar-success .progress-bar-fill { background: var(--color-success); }
+.progress-bar-paused .progress-bar-fill { background: var(--color-warning); }
+.progress-bar-error .progress-bar-fill { background: var(--color-error); }

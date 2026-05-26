@@ -1,0 +1,55 @@
+.transfer-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.transfer-tabs {
+  display: flex;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+  flex-shrink: 0;
+}
+
+.transfer-tab {
+  flex: 1;
+  text-align: center;
+  padding: var(--spacing-md);
+  color: var(--color-text-weak);
+  font-size: var(--font-base);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: color var(--transition-fast);
+}
+
+.transfer-tab:active {
+  color: var(--color-primary);
+}
+
+.transfer-tab-active {
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  font-weight: 600;
+}
+
+.transfer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.transfer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--color-text-weak);
+  gap: var(--spacing-sm);
+}
+
+.transfer-empty::before {
+  content: '📋';
+  font-size: 32px;
+  opacity: 0.5;
+}

@@ -1,0 +1,22 @@
+.selection-bar {
+  display: flex;
+  background: var(--color-bg-white);
+  border-top: 1px solid var(--color-border);
+  padding: var(--spacing-md) var(--spacing-xl);
+  gap: var(--spacing-xl);
+  justify-content: space-around;
+  flex-shrink: 0;
+}
+
+.selection-action {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.selection-action-icon { font-size: var(--font-xl); color: var(--color-primary); }
+.selection-action-danger .selection-action-icon { color: var(--color-error); }
+.selection-action-label { font-size: 10px; color: var(--color-text-secondary); }
+.selection-action-danger .selection-action-label { color: var(--color-error); }

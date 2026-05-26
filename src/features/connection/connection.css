@@ -1,0 +1,210 @@
+.connection-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.connection-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+}
+
+.connection-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  box-shadow: var(--elevation-1);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.connection-card:active {
+  transform: scale(0.98);
+}
+
+.connection-card-active {
+  border-left: 4px solid var(--color-success);
+  box-shadow: var(--elevation-2);
+}
+
+.connection-card-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.connection-card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  margin-right: var(--spacing-sm);
+  transition: background var(--transition-normal);
+}
+
+.connection-card-dot-online {
+  background: var(--color-success);
+  box-shadow: 0 0 6px rgba(82, 196, 26, 0.4);
+}
+
+.connection-card-name {
+  font-weight: 600;
+  flex: 1;
+  letter-spacing: 0.15px;
+}
+
+.connection-card-badge {
+  font-size: var(--font-sm);
+  background: var(--color-success-light);
+  color: var(--color-success);
+  padding: 2px var(--spacing-sm);
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+.connection-card-info {
+  font-size: var(--font-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-md);
+  letter-spacing: 0.25px;
+}
+
+.connection-card-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.btn-connect {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-base);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-connect:active {
+  background: var(--color-on-primary-container);
+  transform: scale(0.96);
+}
+
+.btn-disconnect {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  font-size: var(--font-base);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-disconnect:active {
+  background: var(--color-error-light);
+  transform: scale(0.96);
+}
+
+.btn-edit, .btn-delete {
+  padding: 10px var(--spacing-lg);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-base);
+  font-weight: 500;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-edit:active {
+  background: var(--color-surface-variant);
+  transform: scale(0.96);
+}
+
+.btn-delete {
+  color: var(--color-error);
+  border-color: rgba(245, 34, 45, 0.3);
+}
+
+.btn-delete:active {
+  background: var(--color-error-light);
+  transform: scale(0.96);
+}
+
+.connection-add {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-2xl);
+  text-align: center;
+  color: var(--color-text-weak);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.connection-add:active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.connection-add-icon {
+  font-size: 28px;
+}
+
+/* Form styles */
+.connection-form, .password-form {
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.form-label {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+
+.form-input, .password-input {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  background: var(--color-surface);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus, .password-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+}
+
+.form-submit, .password-submit {
+  padding: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-md);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  margin-top: var(--spacing-sm);
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.form-submit:active, .password-submit:active {
+  background: var(--color-on-primary-container);
+  transform: scale(0.96);
+}
+
+.form-submit:disabled, .password-submit:disabled {
+  opacity: 0.38;
+  transform: none;
+}

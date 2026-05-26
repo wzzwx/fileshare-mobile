@@ -1,0 +1,18 @@
+.file-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-xl);
+  flex-shrink: 0;
+}
+
+.file-icon-folder { background: #FFF7E6; }
+.file-icon-image { background: #F6FFED; }
+.file-icon-video { background: var(--color-primary-light); }
+.file-icon-text { background: #F9F0FF; }
+.file-icon-audio { background: #FFF0F6; }
+.file-icon-pdf { background: var(--color-error-light); }
+.file-icon-other { background: var(--color-bg); }

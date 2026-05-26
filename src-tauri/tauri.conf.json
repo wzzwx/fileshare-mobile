@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "file-share",
+        "title": "文件分享",
         "width": 800,
         "height": 600
       }

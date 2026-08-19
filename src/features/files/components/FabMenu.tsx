@@ -7,10 +7,11 @@ interface FabMenuProps {
   share: Share | null;
   onUploadFile: () => void;
   onUploadPhoto: () => void;
+  onUploadFolder: () => void;
   onCreateFolder: () => void;
 }
 
-export function FabMenu({ share, onUploadFile, onUploadPhoto, onCreateFolder }: FabMenuProps) {
+export function FabMenu({ share, onUploadFile, onUploadPhoto, onUploadFolder, onCreateFolder }: FabMenuProps) {
   const [open, setOpen] = useState(false);
   const canCreate = hasPermission(share, 'create');
 
@@ -32,6 +33,10 @@ export function FabMenu({ share, onUploadFile, onUploadPhoto, onCreateFolder }: 
             <button className="fab-menu-item" onClick={() => { setOpen(false); onUploadPhoto(); }}>
               <span className="fab-menu-icon">🖼️</span>
               <span className="fab-menu-label">上传照片</span>
+            </button>
+            <button className="fab-menu-item" onClick={() => { setOpen(false); onUploadFolder(); }}>
+              <span className="fab-menu-icon">📂</span>
+              <span className="fab-menu-label">上传文件夹</span>
             </button>
             <button className="fab-menu-item" onClick={() => { setOpen(false); onCreateFolder(); }}>
               <span className="fab-menu-icon">📁</span>

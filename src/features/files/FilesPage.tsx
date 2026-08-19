@@ -5,6 +5,8 @@ import { useFileOperations } from './useFileOperations';
 import { useSelection } from './useSelection';
 import { useUpload } from '@/features/transfer/useUpload';
 import { useDownload } from '@/features/transfer/useDownload';
+import { startFolderUpload } from '@/features/transfer/folderUpload';
+import { startFolderDownload } from '@/features/transfer/folderDownload';
 import { TopBar } from '@/layout/TopBar';
 import { Breadcrumb } from './components/Breadcrumb';
 import { FileList } from './components/FileList';
@@ -82,10 +84,18 @@ export function FilesPage({ onRegisterPreview }: FilesPageProps) {
 
   const handleDownload = useCallback((file: FileItem) => {
     if (!currentShareId) return;
+    if (file.is_dir) {
+      startFolderDownload(currentPath, file.name);
+      return;
+    }
     const remotePath = currentPath ? `${currentPath}/${file.name}` : file.name;
     startDownload(currentShareId, remotePath, file.name);
     toast.info('开始下载');
   }, [currentShareId, currentPath, startDownload]);
+
+  const handleUploadFolder = useCallback(() => {
+    startFolderUpload(currentPath);
+  }, [currentPath]);
 
   const handleUploadFiles = useCallback((fileList: File[]) => {
     if (fileList.length === 0) return;
@@ -177,6 +187,7 @@ export function FilesPage({ onRegisterPreview }: FilesPageProps) {
           share={currentShare}
           onUploadFile={() => fileInputRef.current?.click()}
           onUploadPhoto={() => photoInputRef.current?.click()}
+          onUploadFolder={handleUploadFolder}
           onCreateFolder={() => { setMkdirOpen(true); setMkdirValue(''); }}
         />
       )}

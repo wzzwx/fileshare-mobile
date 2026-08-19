@@ -90,6 +90,8 @@
 **根因**：Tauri v2 的 Rust 代码编译为 native library（.so），通过 JNI 与 Kotlin 交互，但没有直接的 JNI 调用入口。
 **规则**：创建 Tauri Plugin——Kotlin 侧继承 `app.tauri.plugin.Plugin`，方法用 `@Command` 注解，参数类用 `@InvokeArg`；Rust 侧 `tauri::plugin::Builder::new("name").setup()` 中 `api.register_android_plugin(package, class)`，调用时 `PluginHandle.run_mobile_plugin("methodName", args)`。参数经 JSON 序列化传递，Kotlin 用 Jackson `parseArgs` 反序列化。
 
+**注意**：JS 侧不能 `invoke('plugin:name|cmd')` 直调自定义插件——Tauri v2 的 IPC 权限层（`ipc/authority.rs`）会检查 ACL，自定义插件没有权限声明文件，一律拒绝，报 `xxx.cmd not allowed. Plugin not found`。`tauri::plugin::Builder` 也没有声明权限的 API，该 API 属外部插件 crate 的 `tauri-plugin` 构建辅助。App 内自定义插件一律走 `#[tauri::command]` 桥接（JS 调 Rust 命令，Rust 经 `try_state::<Plugin>()` 拿句柄再 `run_mobile_plugin`）。Kotlin 返回的 key 按 Kotlin 侧命名（camelCase），Rust struct 反序列化要 `#[serde(rename)]` 对齐。
+
 ---
 
 ## Android 打开文件：必须用 content URI + Intent
@@ -121,3 +123,59 @@
 **现象**：退出 app 后重新打开，传输列表为空，之前的下载记录全部消失。
 **根因**：传输任务按 `connectionId` 存储在 localStorage 中，`switchConnection(id)` 负责从 localStorage 加载。但 `tryReconnect`（自动重连）只恢复了连接状态，没有调用 `switchConnection`，导致 `currentConnectionId` 为 null，store 的 tasks 始终为空数组，后续保存操作也全部跳过。
 **规则**：任何恢复连接的路径（手动连接、自动重连）都必须调用 `switchConnection(activeId)` 加载对应的持久化数据。初始化流程要覆盖所有入口。
+
+---
+
+## Zustand：hook 里捕获的 store 快照不能跨 await 使用
+
+**现象**：连接成功后状态偶发被重置，绿点不亮。
+**根因**：`const store = useConnectionStore()` 拿到的是当前渲染快照，`await` 之后再调 `store.setXxx()` 时，这个快照里可能已没有期间其他组件写入的状态；一些 zustand 实现/封装下，用旧快照 set 会把整份旧状态写回，覆盖新值。
+**规则**：跨 `await` 的连续多次写，必须每次用 `useXStore.getState()` 现取；hook 订阅只用于渲染。
+
+---
+
+## 401 回调不能无条件断开连接
+
+**现象**：刚连上就被静默断开，无任何提示。
+**根因**：App 启动时旧 token 的自动重连请求还在飞，用户手动连接触发新会话；旧请求 401 触发 `onUnauthorized` 无条件 `disconnect()`，把新会话误杀。
+**规则**：`onUnauthorized` 必须带上 401 时使用的 token，与当前 store 中的 token 比对一致才断开。
+
+---
+
+## 局域网 HTTP：release 构建也要放开 cleartext
+
+**现象**：debug 包一切正常，release 包所有 HTTP 失败、状态点不变绿。
+**根因**：`build.gradle.kts` 中 `manifestPlaceholders["usesCleartextTraffic"]` 只在 debug 设为 `true`，release 默认 `false`，明文 HTTP 被系统阻断。
+**规则**：局域网应用 debug/release 都要 `usesCleartextTraffic = true`。
+
+---
+
+## Android 文件夹选择：WebView 不支持目录选择，必须走 SAF
+
+**现象**：`<input type="file" webkitdirectory>` 在桌面浏览器能选文件夹，Android 上变成普通文件单选/多选。
+**根因**：Android WebView 的文件选择器（`onShowFileChooser`）不支持目录模式，`webkitdirectory` 被忽略。
+**规则**：文件夹上传用 `Intent.ACTION_OPEN_DOCUMENT_TREE`（SAF）选目录，`DocumentFile` 递归遍历，`takePersistableUriPermission` 拿长期权限供重试使用。Kotlin 侧经 Tauri Plugin 暴露 `pickFolder/listFiles/prepareFile`，HTTP 上传放 Rust 侧读缓存文件（`ContentResolver` 打开的流 Rust 够不着，先拷到 cacheDir）。`pickFolder` 经 `startActivityForResult` + `@ActivityCallback` 等用户操作，对应命令会阻塞到用户选完才返回——这是正常的长阻塞，不是卡死。
+
+---
+
+## 文件夹传输编排：可变状态必须模块级共享
+
+**现象**：取消/暂停按钮点了没反应，或进度不动。
+**根因**：编排 hook（取消函数、队列、调度器）被多个组件各自实例化，`useRef` 里的 abort 控制器/队列跨实例不可见，A 页面启动的任务 B 页面取消不到。
+**规则**：队列、`cancelledFolders`/`pausedFolders` 集合、settle 回调表全部放模块作用域；hook 只做薄封装。聚合进度不自己维护，用 store 订阅从子任务派生（`deriveFolderUpdates`），避免多写者不同步。
+
+---
+
+## 文件夹暂停/恢复：暂停时必须清空派发队列
+
+**现象**：文件夹恢复下载后同一文件出现两个下载，互相写同一个 `.part`。
+**根因**：暂停只打了标志位，队列里未派发的 job 还在；恢复时又把这些子任务重新入队，同一 taskId 被派发两次。
+**规则**：`pauseFolderDownload` 里 `queue.clear()`；恢复时按 `startedChildren` 区分"已派发（Rust 端 resume）"和"未派发（重新入队）"。
+
+---
+
+## MediaStore 保存带子目录的文件：DISPLAY_NAME 不能含 "/"
+
+**现象**：文件夹下载保存到公共目录失败或文件名变成非法字符。
+**根因**：`MediaStore.MediaColumns.DISPLAY_NAME` 不允许路径分隔符，多级相对路径必须拆开。
+**规则**：`fileName` 传 "文件夹/子目录/x.jpg"，Kotlin 拆分：最后一段进 `DISPLAY_NAME`，前面拼到 `RELATIVE_PATH` 后面。

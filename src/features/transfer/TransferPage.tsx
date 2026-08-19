@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useTransferStore } from './transferStore';
 import { useDownload } from './useDownload';
+import { cancelFolderUpload, retryFolderUpload } from './folderUpload';
+import { cancelFolderDownload, pauseFolderDownload, resumeFolderDownload, retryFolderDownload } from './folderDownload';
 import { TopBar } from '@/layout/TopBar';
 import { TransferList } from './components/TransferList';
 import { toast } from '@/shared/components/Toast';
@@ -14,12 +16,16 @@ export function TransferPage() {
   const { pauseDownload, resumeDownload, cancelDownload } = useDownload();
 
   const tasks = store.tasks;
-  const uploadCount = tasks.filter(t => t.direction === 'upload' && t.status !== 'completed').length;
-  const downloadCount = tasks.filter(t => t.direction === 'download' && t.status !== 'completed').length;
+  const uploadCount = tasks.filter(t => t.direction === 'upload' && !t.parentId && t.status !== 'completed').length;
+  const downloadCount = tasks.filter(t => t.direction === 'download' && !t.parentId && t.status !== 'completed').length;
 
   const handlePause = useCallback((taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
     if (!task) return;
+    if (task.isFolder) {
+      if (task.direction === 'download') pauseFolderDownload(taskId);
+      return;
+    }
     if (task.direction === 'download') {
       pauseDownload(taskId);
     }
@@ -29,6 +35,10 @@ export function TransferPage() {
   const handleResume = useCallback((taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
     if (!task) return;
+    if (task.isFolder) {
+      if (task.direction === 'download') resumeFolderDownload(taskId);
+      return;
+    }
     if (task.direction === 'download') {
       resumeDownload(taskId);
     }
@@ -38,6 +48,14 @@ export function TransferPage() {
   const handleCancel = useCallback((taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
     if (!task) return;
+    if (task.isFolder) {
+      if (task.direction === 'upload') {
+        cancelFolderUpload(taskId);
+      } else {
+        cancelFolderDownload(taskId);
+      }
+      return;
+    }
     if (task.direction === 'download') {
       cancelDownload(taskId);
     } else {
@@ -48,6 +66,15 @@ export function TransferPage() {
   const handleRetry = useCallback((taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
     if (!task) return;
+    if (task.isFolder) {
+      // 文件夹级重试：只补传失败文件
+      if (task.direction === 'upload') {
+        retryFolderUpload(taskId);
+      } else {
+        retryFolderDownload(taskId);
+      }
+      return;
+    }
     if (task.direction === 'download') {
       cancelDownload(taskId);
       useTransferStore.getState().updateTask(taskId, { status: 'active', error: undefined, transferredBytes: 0 });
@@ -58,6 +85,13 @@ export function TransferPage() {
   }, [tasks, cancelDownload]);
 
   const handleDelete = useCallback((taskId: string) => {
+    const task = useTransferStore.getState().tasks.find(t => t.id === taskId);
+    if (task?.isFolder) {
+      // 级联删除子任务
+      const childIds = useTransferStore.getState().tasks.filter(t => t.parentId === taskId).map(t => t.id);
+      useTransferStore.getState().removeTasks([taskId, ...childIds]);
+      return;
+    }
     useTransferStore.getState().removeTask(taskId);
   }, []);
 

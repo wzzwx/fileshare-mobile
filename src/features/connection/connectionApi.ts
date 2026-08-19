@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 import type { Share } from '@/shared/types';
 import { request } from '@/shared/utils/request';
 
@@ -28,14 +29,8 @@ export async function fetchShares(baseUrl: string, token: string) {
 
 export async function pingServer(address: string): Promise<boolean> {
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
-    await fetch(`${buildBaseUrl(address)}/api/auth/login`, {
-      method: 'OPTIONS',
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    return true;
+    const tcpAddr = address.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    return await invoke<boolean>('ping_server', { address: tcpAddr });
   } catch {
     return false;
   }

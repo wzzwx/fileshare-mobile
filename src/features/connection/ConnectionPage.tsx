@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useConnectionStore } from './connectionStore';
 import { useConnection } from './useConnection';
+import { useServerOnline } from './useServerOnline';
 import { TopBar } from '@/layout/TopBar';
 import { ConnectionCard } from './ConnectionCard';
 import { ConnectionForm } from './ConnectionForm';
@@ -10,8 +11,9 @@ import './connection.css';
 import type { Connection } from './types';
 
 export function ConnectionPage() {
-  const { connections, activeId, connected } = useConnectionStore();
+  const { connections, activeId, connected, onlineMap } = useConnectionStore();
   const { connect, disconnect } = useConnection();
+  useServerOnline();
   const [formOpen, setFormOpen] = useState(false);
   const [editingConn, setEditingConn] = useState<Connection | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Connection | null>(null);
@@ -52,6 +54,7 @@ export function ConnectionPage() {
             key={conn.id}
             connection={conn}
             isActive={conn.id === activeId && connected}
+            isOnline={onlineMap[conn.id] === true}
             onConnect={() => handleConnect(conn)}
             onDisconnect={disconnect}
             onEdit={() => handleEdit(conn)}

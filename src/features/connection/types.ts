@@ -14,6 +14,7 @@ export interface ConnectionState {
   activeId: string | null;
   token: string | null;
   connected: boolean;
+  onlineMap: Record<string, boolean>;
   shares: Share[];
   currentShareId: number | null;
   // actions
@@ -23,6 +24,7 @@ export interface ConnectionState {
   setActive: (id: string | null) => void;
   setToken: (token: string | null) => void;
   setConnected: (val: boolean) => void;
+  setOnline: (id: string, online: boolean) => void;
   setShares: (shares: Share[]) => void;
   setCurrentShare: (shareId: number | null) => void;
   disconnect: () => void;

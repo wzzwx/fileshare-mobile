@@ -58,21 +58,26 @@ class MediaStorePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun saveViaMediaStore(src: File, fileName: String, fileType: String): String {
-        val (uri, relativePath, mimeType) = when (fileType) {
+        // fileName 允许携带相对子目录（文件夹下载），拆成 DISPLAY_NAME + RELATIVE_PATH
+        val slash = fileName.lastIndexOf('/')
+        val displayName = if (slash >= 0) fileName.substring(slash + 1) else fileName
+        val subDir = if (slash >= 0) fileName.substring(0, slash) else ""
+
+        val (uri, basePath, mimeType) = when (fileType) {
             "image" -> Triple(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 "${Environment.DIRECTORY_PICTURES}/file-share",
-                guessMimeType(fileName, "image/*")
+                guessMimeType(displayName, "image/*")
             )
             "video" -> Triple(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                 "${Environment.DIRECTORY_MOVIES}/file-share",
-                guessMimeType(fileName, "video/*")
+                guessMimeType(displayName, "video/*")
             )
             "audio" -> Triple(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 "${Environment.DIRECTORY_MUSIC}/file-share",
-                guessMimeType(fileName, "audio/*")
+                guessMimeType(displayName, "audio/*")
             )
             else -> Triple(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -80,9 +85,10 @@ class MediaStorePlugin(private val activity: Activity) : Plugin(activity) {
                 "application/octet-stream"
             )
         }
+        val relativePath = if (subDir.isNotEmpty()) "$basePath/$subDir" else basePath
 
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -112,9 +118,9 @@ class MediaStorePlugin(private val activity: Activity) : Plugin(activity) {
             "audio" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
             else -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         }
-        val dir = File(baseDir, "file-share")
-        dir.mkdirs()
-        val dst = File(dir, fileName)
+        // fileName 允许携带相对子目录（文件夹下载）
+        val dst = File(baseDir, "file-share/$fileName")
+        dst.parentFile?.mkdirs()
         src.copyTo(dst, overwrite = true)
         src.delete()
 

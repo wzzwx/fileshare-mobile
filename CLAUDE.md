@@ -4,7 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-Tauri v2 + React + Bun 的 Android 文件分享应用，尚处于初始化阶段。
+Tauri v2 + React + Bun 的 Android 文件分享应用，作为 PC 端 file-share（`F:\wz\claude\file-share`）的纯客户端，通过 HTTP API 对接。
+
+- `src/features/connection/` — 连接管理、心跳、服务端在线监测（`ping_server` TCP 探测）
+- `src/features/files/` — 文件浏览/操作
+- `src/features/transfer/` — 传输任务（单文件 + 文件夹聚合任务，详见 `doc/gotchas.md`）
+- `src-tauri/src/` — 下载管理（.part 断点续传）、上传管理（4MB 分片）、SAF 文件夹插件、局域网发现
+
+服务端 API 对接文档在 PC 端仓库 `doc/mobile/` 下。
 
 ## 常用命令
 

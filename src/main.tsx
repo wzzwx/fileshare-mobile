@@ -6,7 +6,12 @@ import { useConnectionStore } from "@/features/connection/connectionStore";
 
 configureRequest({
   getToken: () => useConnectionStore.getState().token,
-  onUnauthorized: () => useConnectionStore.getState().disconnect(),
+  // 仅当 401 的 token 仍是当前会话 token 时才断开，避免过期旧 token 的请求误杀新会话
+  onUnauthorized: (token) => {
+    if (useConnectionStore.getState().token === token) {
+      useConnectionStore.getState().disconnect();
+    }
+  },
 });
 
 createRoot(document.getElementById("root")!).render(

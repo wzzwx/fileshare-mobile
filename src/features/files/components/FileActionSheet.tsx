@@ -38,12 +38,10 @@ export function FileActionSheet({ open, file, share, onClose, onDownload, onPrev
         </div>
       </div>
       <div className="action-sheet-list">
-        {!file.is_dir && (
-          <button className="action-item" onClick={() => { onDownload(); onClose(); }}>
-            <span className="action-icon action-icon-primary">⬇</span>
-            <span>下载</span>
-          </button>
-        )}
+        <button className="action-item" onClick={() => { onDownload(); onClose(); }}>
+          <span className="action-icon action-icon-primary">⬇</span>
+          <span>下载{file.is_dir ? '文件夹' : ''}</span>
+        </button>
         {isPreviewable && (
           <button className="action-item" onClick={() => { onPreview(); onClose(); }}>
             <span className="action-icon action-icon-primary">▶</span>

@@ -9,6 +9,7 @@ import { useConnectionStore } from './features/connection/connectionStore';
 import { useHeartbeat } from './features/connection/useHeartbeat';
 import { useConnection } from './features/connection/useConnection';
 import { useTransferStore } from './features/transfer/transferStore';
+import { useTransferEvents } from './features/transfer/useTransferEvents';
 import { useFileStore } from './features/files/fileStore';
 import { buildBaseUrl } from './features/connection/connectionApi';
 import './layout/layout.css';
@@ -53,6 +54,9 @@ export function App() {
       setTab('connection');
     }
   );
+
+  // 上传进度事件（Rust → store）
+  useTransferEvents();
 
   // Android keyboard height event (raw pixels → CSS pixels)
   useEffect(() => {

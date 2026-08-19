@@ -88,3 +88,36 @@
 .transfer-item-openable:active {
   opacity: 0.7;
 }
+
+/* 文件夹聚合任务 */
+.transfer-item-folder-icon {
+  color: var(--color-text-secondary);
+}
+
+.transfer-children {
+  margin-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--spacing-xs);
+}
+
+.transfer-child {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 4px 0;
+  font-size: var(--font-sm);
+}
+
+.transfer-child-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-secondary);
+}
+
+.transfer-child-size {
+  color: var(--color-text-weak);
+  flex-shrink: 0;
+}

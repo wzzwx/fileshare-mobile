@@ -20,6 +20,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
   activeId: loadFromStorage<string | null>('file-share:active-connection', null),
   token: loadFromStorage<string | null>('file-share:token', null),
   connected: false,
+  onlineMap: {},
   shares: [],
   currentShareId: null,
 
@@ -59,6 +60,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
   },
 
   setConnected: (val) => set({ connected: val }),
+  setOnline: (id, online) => set({ onlineMap: { ...get().onlineMap, [id]: online } }),
   setShares: (shares) => set({ shares }),
   setCurrentShare: (shareId) => set({ currentShareId: shareId }),
 

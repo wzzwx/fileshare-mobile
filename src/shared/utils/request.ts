@@ -1,11 +1,11 @@
 type RequestOptions = RequestInit & { params?: Record<string, string> };
 
 let tokenGetter: (() => string | null) | null = null;
-let onUnauthorized: (() => void) | null = null;
+let onUnauthorized: ((token: string) => void) | null = null;
 
 export function configureRequest(opts: {
   getToken: () => string | null;
-  onUnauthorized: () => void;
+  onUnauthorized: (token: string) => void;
 }) {
   tokenGetter = opts.getToken;
   onUnauthorized = opts.onUnauthorized;
@@ -33,7 +33,7 @@ export async function request<T = any>(url: string, options: RequestOptions = {}
   const resp = await fetch(url, { ...init, headers });
 
   if (resp.status === 401) {
-    onUnauthorized?.();
+    if (token) onUnauthorized?.(token);
     throw new Error('未授权');
   }
   if (!resp.ok) {

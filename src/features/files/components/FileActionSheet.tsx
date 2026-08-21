@@ -24,7 +24,7 @@ export function FileActionSheet({ open, file, share, onClose, onDownload, onPrev
 
   const canEdit = hasPermission(share, 'edit');
   const canDelete = hasPermission(share, 'delete');
-  const isPreviewable = !file.is_dir && ['image', 'video', 'text'].includes(getFileType(file.name));
+  const isPreviewable = !file.is_dir && ['image', 'video', 'audio', 'text'].includes(getFileType(file.name));
 
   return (
     <BottomSheet open={open} onClose={onClose}>

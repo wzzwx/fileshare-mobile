@@ -2,6 +2,7 @@ mod download;
 mod mediastore;
 mod discovery;
 mod folder;
+mod player;
 mod upload;
 
 use download::{DownloadManager, execute_download};
@@ -170,12 +171,58 @@ async fn open_file(path: String, app: tauri::AppHandle) -> Result<(), String> {
     }
 }
 
+/// 获取系统媒体音量（0~1）
+#[tauri::command]
+async fn get_volume(app: tauri::AppHandle) -> Result<f64, String> {
+    let plugin = app
+        .try_state::<player::Player<tauri::Wry>>()
+        .ok_or("player 插件不可用")?;
+    plugin.get_volume()
+}
+
+/// 设置系统媒体音量（0~1），返回实际音量
+#[tauri::command]
+async fn set_volume(app: tauri::AppHandle, volume: f64) -> Result<f64, String> {
+    let plugin = app
+        .try_state::<player::Player<tauri::Wry>>()
+        .ok_or("player 插件不可用")?;
+    plugin.set_volume(volume)
+}
+
+/// 请求屏幕方向：landscape / portrait / unspecified
+#[tauri::command]
+async fn set_orientation(app: tauri::AppHandle, mode: String) -> Result<(), String> {
+    let plugin = app
+        .try_state::<player::Player<tauri::Wry>>()
+        .ok_or("player 插件不可用")?;
+    plugin.set_orientation(&mode)
+}
+
+/// 播放视频时保持屏幕常亮
+#[tauri::command]
+async fn keep_screen_on(app: tauri::AppHandle, on: bool) -> Result<(), String> {
+    let plugin = app
+        .try_state::<player::Player<tauri::Wry>>()
+        .ok_or("player 插件不可用")?;
+    plugin.keep_screen_on(on)
+}
+
+/// 调起系统外部播放器（WebView 不支持的格式走这里）
+#[tauri::command]
+async fn open_external_player(app: tauri::AppHandle, url: String, mime_type: String) -> Result<(), String> {
+    let plugin = app
+        .try_state::<player::Player<tauri::Wry>>()
+        .ok_or("player 插件不可用")?;
+    plugin.open_external_player(&url, &mime_type)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(mediastore::init())
         .plugin(folder::init())
+        .plugin(player::init())
         .manage(Arc::new(DownloadManager::new()))
         .manage(Arc::new(UploadManager::new()))
         .invoke_handler(tauri::generate_handler![
@@ -191,6 +238,11 @@ pub fn run() {
             folder_list_files,
             folder_prepare_file,
             open_file,
+            get_volume,
+            set_volume,
+            set_orientation,
+            keep_screen_on,
+            open_external_player,
             discovery::discover_servers,
         ])
         .run(tauri::generate_context!())

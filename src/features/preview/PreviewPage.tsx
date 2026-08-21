@@ -3,6 +3,7 @@ import { buildPreviewUrl } from './previewUtils';
 import { getFileType } from '@/features/files/permission';
 import { ImagePreview } from './ImagePreview';
 import { VideoPreview } from './VideoPreview';
+import { AudioPreview } from './AudioPreview';
 import { TextPreview } from './TextPreview';
 
 interface PreviewPageProps {
@@ -24,6 +25,7 @@ export function PreviewPage({ shareId, path, fileName, onClose }: PreviewPagePro
 
   if (type === 'image') return <ImagePreview url={url} fileName={fileName} onClose={onClose} />;
   if (type === 'video') return <VideoPreview url={url} fileName={fileName} onClose={onClose} />;
+  if (type === 'audio') return <AudioPreview url={url} fileName={fileName} onClose={onClose} />;
   if (type === 'text') return <TextPreview url={url} fileName={fileName} onClose={onClose} />;
   return null;
 }

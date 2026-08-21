@@ -6,5 +6,5 @@ export function buildPreviewUrl(baseUrl: string, shareId: number, path: string, 
 
 export function isPreviewable(fileName: string): boolean {
   const type = getFileType(fileName);
-  return type === 'image' || type === 'video' || type === 'text';
+  return type === 'image' || type === 'video' || type === 'audio' || type === 'text';
 }
